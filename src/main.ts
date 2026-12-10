@@ -6,6 +6,11 @@ import { AppModule } from './app.module';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
+  const expressInstance = app
+    .getHttpAdapter()
+    .getInstance() as { set: (key: string, value: unknown) => void };
+  expressInstance.set('trust proxy', 1);
+
   app.setGlobalPrefix('api/v1');
 
   const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
