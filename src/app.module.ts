@@ -11,6 +11,7 @@ import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { CategoryModule } from './categories/categories.module';
+import { ProductModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { CategoryModule } from './categories/categories.module';
     UsersModule,
     AuthModule,
     CategoryModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [

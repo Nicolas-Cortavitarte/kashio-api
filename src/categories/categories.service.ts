@@ -1,5 +1,4 @@
 import {
-    BadRequestException,
     ConflictException,
     Injectable,
     NotFoundException,
@@ -8,6 +7,7 @@ import { CategoryRepository } from "./categories.repository";
 import { CreateCategoryDto } from "./dto/create-category.dto";
 import { UpdateCategoryDto } from "./dto/update-category.dto";
 import { CategoryResponseDto } from "./dto/category-response.dto";
+import { slugify } from "../common/utils/slugify.util";
 
 @Injectable()
 export class CategoryService {
@@ -20,7 +20,7 @@ export class CategoryService {
 
     async create(dto: CreateCategoryDto): Promise<CategoryResponseDto> {
         const name = dto.name.trim();
-        const slug = dto.slug ? dto.slug.trim() : this.slugify(name);
+        const slug = dto.slug ? dto.slug.trim() : slugify(name, 100, 'category');
         const existingCategory = await this.categoryRepository.findBySlug(slug);
 
         if (existingCategory) {
@@ -43,7 +43,7 @@ export class CategoryService {
         }
 
         const name = dto.name?.trim();
-        const slug = dto.slug !== undefined ? dto.slug?.trim() : name ? this.slugify(name) : undefined;
+        const slug = dto.slug !== undefined ? dto.slug?.trim() : name ? slugify(name, 100, 'category') : undefined;
 
         if (slug && slug !== existingCategory.slug) {
             const categoryWithSlug = await this.categoryRepository.findBySlug(slug);
@@ -76,22 +76,5 @@ export class CategoryService {
         const deletedCategory = await this.categoryRepository.delete(id);
 
         return CategoryResponseDto.fromEntity(deletedCategory);
-    }
-
-    private slugify(text: string): string {
-        const slug = text
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '')
-            .slice(0, 100)
-            .replace(/-+$/g, '');
-
-        if (!slug) {
-            throw new BadRequestException('Cannot generate a valid slug from category name');
-        }
-
-        return slug;
     }
 }

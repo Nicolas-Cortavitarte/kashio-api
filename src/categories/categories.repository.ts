@@ -30,7 +30,7 @@ export class CategoryRepository {
     }
 
     findBySlug(slug: string): Promise<Category | null> {
-        return this.prisma.category.findUnique({
+        return this.prisma.category.findFirst({
             where: { slug },
             select: SAFE_CATEGORY_SELECT,
         })
