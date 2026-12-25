@@ -12,6 +12,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { CategoryModule } from './categories/categories.module';
 import { ProductModule } from './products/products.module';
+import { InventoryModule } from './inventory/inventory.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { ProductModule } from './products/products.module';
     AuthModule,
     CategoryModule,
     ProductModule,
+    InventoryModule,
   ],
   controllers: [AppController],
   providers: [
