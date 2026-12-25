@@ -60,6 +60,7 @@ describe('Categories Integration', () => {
     category: {
       findMany: jest.fn().mockResolvedValue([sampleCategory]),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -122,6 +123,7 @@ describe('Categories Integration', () => {
   beforeEach(() => {
     prismaMock.category.findMany.mockResolvedValue([sampleCategory]);
     prismaMock.category.findUnique.mockReset();
+    prismaMock.category.findFirst.mockReset();
     prismaMock.category.create.mockReset();
     prismaMock.category.update.mockReset();
     prismaMock.category.delete.mockReset();
@@ -182,7 +184,7 @@ describe('Categories Integration', () => {
   });
 
   it('allows ADMIN to create, update, and delete a category', async () => {
-    prismaMock.category.findUnique.mockResolvedValueOnce(null);
+    prismaMock.category.findFirst.mockResolvedValueOnce(null);
     prismaMock.category.create.mockResolvedValueOnce({
       ...sampleCategory,
       name: 'Polos Oversize',
@@ -197,9 +199,8 @@ describe('Categories Integration', () => {
 
     expect(createRes.body.slug).toBe('polos-oversize');
 
-    prismaMock.category.findUnique
-      .mockResolvedValueOnce(sampleCategory)
-      .mockResolvedValueOnce(null);
+    prismaMock.category.findUnique.mockResolvedValueOnce(sampleCategory);
+    prismaMock.category.findFirst.mockResolvedValueOnce(null);
     prismaMock.category.update.mockResolvedValueOnce({
       ...sampleCategory,
       name: 'Zapatillas Running',
