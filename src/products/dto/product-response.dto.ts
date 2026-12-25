@@ -1,5 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import type { Product } from "@prisma/client";
+import { PaginationMetaDto } from "../../common/dto/pagination-meta.dto";
 
 export type PublicProductEntity = Pick<
     Product,
@@ -61,20 +62,6 @@ export class AdminProductResponseDto extends ProductResponseDto {
         dto.costPrice = product.costPrice.toNumber();
         return dto;
     }
-}
-
-export class PaginationMetaDto {
-    @ApiProperty({ example: 42 })
-    total: number;
-
-    @ApiProperty({ example: 1 })
-    page: number;
-
-    @ApiProperty({ example: 20 })
-    limit: number;
-
-    @ApiProperty({ example: 3 })
-    totalPages: number;
 }
 
 export class PaginatedProductsResponseDto {

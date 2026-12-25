@@ -6,11 +6,11 @@ import {
     AdminProductResponseDto,
     PaginatedAdminProductsResponseDto,
     PaginatedProductsResponseDto,
-    PaginationMetaDto,
     ProductResponseDto,
 } from "./dto/product-response.dto";
 import { CreateProductDto } from "./dto/create-product.dto";
 import { UpdateProductDto } from "./dto/update-product.dto";
+import { buildPaginationMeta } from "../common/dto/pagination-meta.dto";
 import { slugify } from "../common/utils/slugify.util";
 
 const PRODUCT_SLUG_MAX_LENGTH = 180;
@@ -29,7 +29,7 @@ export class ProductService {
 
         return {
             data: items.map((item) => ProductResponseDto.fromEntity(item)),
-            meta: this.buildMeta(total, page, limit),
+            meta: buildPaginationMeta(total, page, limit),
         };
     }
 
@@ -40,7 +40,7 @@ export class ProductService {
 
         return {
             data: items.map((item) => AdminProductResponseDto.fromEntity(item)),
-            meta: this.buildMeta(total, page, limit),
+            meta: buildPaginationMeta(total, page, limit),
         };
     }
 
@@ -146,14 +146,5 @@ export class ProductService {
         const deletedProduct = await this.productRepository.softDelete(id);
 
         return AdminProductResponseDto.fromEntity(deletedProduct);
-    }
-
-    private buildMeta(total: number, page: number, limit: number): PaginationMetaDto {
-        return {
-            total,
-            page,
-            limit,
-            totalPages: Math.ceil(total / limit),
-        };
     }
 }
