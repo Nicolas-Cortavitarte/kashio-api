@@ -84,6 +84,13 @@ export class ProductRepository {
         })
     }
 
+    findPublicById(id: string): Promise<PublicProductEntity | null> {
+        return this.prisma.product.findFirst({
+            where: { id, deletedAt: null, isActive: true },
+            select: PUBLIC_PRODUCT_SELECT,
+        })
+    }
+
     findAdminById(id: string): Promise<AdminProductEntity | null> {
         return this.prisma.product.findFirst({
             where: { id, deletedAt: null },
