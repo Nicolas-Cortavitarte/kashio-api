@@ -14,6 +14,7 @@ import { CategoryModule } from './categories/categories.module';
 import { ProductModule } from './products/products.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { CashRegisterModule } from './cash-registers/cash-registers.module';
+import { OrderModule } from './orders/orders.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { CashRegisterModule } from './cash-registers/cash-registers.module';
     ProductModule,
     InventoryModule,
     CashRegisterModule,
+    OrderModule,
   ],
   controllers: [AppController],
   providers: [
