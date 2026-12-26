@@ -162,4 +162,44 @@ describe('Auth & Authorization Integration', () => {
       .set('Authorization', `Bearer ${sellerToken}`)
       .expect(403);
   });
+
+  it('sets an HttpOnly cookie on login, authenticates /auth/me via cookie, and clears it on logout', async () => {
+    const loginRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: 'admin@soucode.pe', password: 'AdminPass123!' })
+      .expect(200);
+
+    const rawSetCookie = loginRes.headers['set-cookie'] as unknown;
+    const setCookie = Array.isArray(rawSetCookie)
+      ? (rawSetCookie as string[])
+      : typeof rawSetCookie === 'string'
+        ? [rawSetCookie]
+        : [];
+    expect(setCookie.length).toBeGreaterThan(0);
+    expect(setCookie[0]).toContain('soucode_access_token=');
+    expect(setCookie[0]).toContain('HttpOnly');
+
+    const cookiePair = setCookie[0].split(';')[0];
+
+    const meRes = await request(app.getHttpServer())
+      .get('/api/v1/auth/me')
+      .set('Cookie', cookiePair)
+      .expect(200);
+
+    expect(meRes.body.email).toBe('admin@soucode.pe');
+
+    const logoutRes = await request(app.getHttpServer())
+      .post('/api/v1/auth/logout')
+      .set('Cookie', cookiePair)
+      .expect(204);
+
+    const rawCleared = logoutRes.headers['set-cookie'] as unknown;
+    const clearedCookie = Array.isArray(rawCleared)
+      ? (rawCleared as string[])
+      : typeof rawCleared === 'string'
+        ? [rawCleared]
+        : [];
+    expect(clearedCookie[0]).toContain('soucode_access_token=');
+    expect(clearedCookie[0]).toContain('Expires=Thu, 01 Jan 1970');
+  });
 });
